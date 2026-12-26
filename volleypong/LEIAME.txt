@@ -1,0 +1,38 @@
+VOLLEYPONG 8.0 TXT - PASTA PARA POSTAR
+
+Arquivos (mantenha todos na mesma pasta, sem renomear):
+- index.html            o jogo (uma página só)
+- manifest.webmanifest  dados de instalação (nome, ícones, tela cheia)
+- sw.js                 service worker: o jogo abre sem internet depois da 1ª visita
+- icon-192.png, icon-512.png, icon-180.png   ícones de instalação
+
+Como postar (qualquer hospedagem estática, precisa ser HTTPS):
+- Netlify Drop: arraste a pasta inteira para app.netlify.com/drop
+- GitHub Pages: envie os arquivos para um repositório e ative Pages na raiz
+
+Como instalar depois de postado:
+- Android (Chrome): menu ⋮ > "Instalar app" ou "Adicionar à tela inicial"
+- iPhone (Safari): Compartilhar > "Adicionar à Tela de Início"
+- Computador (Chrome/Edge): ícone de instalar na barra de endereço
+
+Versão: 8.0 TXT
+
+NOVIDADES DA 8.0
+- Novo tema Fliperama.
+- Borda em volta da área de jogo.
+- Placar com só os números, maior.
+- Quadra da 7.0 sem arquibancada.
+
+NOVIDADES DA 7.0
+- Pack de Natal: tema Natal Dourado, bolas Gorro de Natal, Vitral e Pixel Natal, personagens Papai Noel, Duende e Anjo de papel, e quadras Vila Natalina e Praça Pixel.
+- Temas Claro e Escuro.
+- Efeitos de curva e ziguezague agora funcionam como deveriam.
+- Previsão da CPU mais precisa, incluindo a queda da bola perto da rede.
+
+NOVIDADES DA 6.0 TXT
+- Nova logo (bola de vôlei com gorro de Natal) no menu, no ícone e na aba.
+- Bolas refeitas no estilo cartoon, fiéis às reais: vôlei Mikasa e Molten (painéis em espiral, azul e amarelo), futebol, pênalti, basquete e tênis.
+- Personagens refeitos com uniformes fiéis: listras, argolas e faixas dos clubes, cabelos, números e acessórios (coroa, orelhas, chapéu, chifres, nadadeiras, viseira etc.), com sombreamento.
+- Bolas dos times refeitas (Palmeiras, Brasil, Bayern, Liverpool, City, Arsenal, Chelsea, PSG, Boca, Bahia, Milan, Juventus, Flamengo, Japão) com gomos de bola de futebol nas cores do clube.
+- 8 bolas novas com efeitos novos (Loja): Turbo, Chumbo, Pluma, Elástica, Tornado, Ventania (vento lateral), Ziguezague e Pulso (gravidade pulsante).
+- 4 modos novos (Loja): Turbo (a bola acelera a cada toque), Muralha (rede extra), Caos (eventos sem parar) e Gravidade lunar.
