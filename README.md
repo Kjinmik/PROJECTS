@@ -1,17 +1,35 @@
 # PROJECTS
 
-Aqui estão meus principais projetos.
+Repositório com os meus projetos de sites e apps. Cada pasta é um projeto pronto para publicar.
 
-Volleypong: https://volleypong.netlify.app
-yourecipe: https://receitasua.netlify.app/
-InCode: https://incode3.netlify.app/
+## Projetos
 
-#
+| Projeto | Pasta | Versão | Online |
+|---|---|---|---|
+| InCode: criptografia fácil e bonita | `incode/` | 5.0 OW | https://incode3.netlify.app/ |
+| Volleypong: jogo estilo pong com vôlei | `volleypong/` | 8.0 | https://volleypong.netlify.app |
+| EasyReceitas | `easyreceitas/` | — | https://receitasua.netlify.app/ (confirmar) |
+| YKZ-STORE: site de encantamentos | `ykz-store/` | — | — |
+| Castle-store | `castle-store/` | — | — |
 
-sobre mim: Eu sou o Kjin, criador de sites e apps vibecodados.
+## Estrutura
 
+```
+PROJECTS/
+├── incode/
+│   ├── 5.0-ow/                 versão atual, pronta para publicar
+│   ├── versoes-anteriores/     2.0-cripto, 3.0-rw e 4.0-app
+│   └── assets/                 logos originais e ícone em SVG
+├── volleypong/                 jogo pronto para publicar (instruções em LEIAME.txt)
+├── easyreceitas/               site de receitas
+├── ykz-store/                  site de encantamentos
+└── castle-store/               loja
+```
 
+## Como publicar
 
+Os projetos são sites estáticos. Para publicar, envie a pasta do projeto para uma hospedagem com HTTPS, como o [Netlify Drop](https://app.netlify.com/drop). Cada projeto tem o passo a passo na sua pasta: o `incode/README.md` e o `volleypong/LEIAME.txt`.
 
+## Sobre mim
 
-
+Eu sou o Kjin, criador de sites e apps vibecodados.

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receitas da Mamãe 💕</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="light">
+
+<header>
+    <h1>🍰 Receitas da Mamãe</h1>
+    <button id="themeBtn" class="btn">🌙</button>
+</header>
+
+<main class="container">
+
+    <section class="card">
+        <h2>Adicionar Ingrediente</h2>
+        <div class="input-group">
+            <input type="text" id="nome" placeholder="Ingrediente">
+            <input type="number" id="quantidade" placeholder="Quantidade">
+            <input type="text" id="unidade" placeholder="Unidade (g, ml...)">
+            <button class="btn" id="addBtn">Adicionar</button>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Multiplicar Receita</h2>
+        <div class="input-group">
+            <input type="number" id="multiplicador" value="1" step="0.5">
+            <button class="btn" id="multiplicarBtn">Aplicar</button>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Ingredientes</h2>
+        <ul id="lista"></ul>
+    </section>
+
+    <section class="actions">
+        <button class="btn" id="copiarBtn">📋 Copiar</button>
+        <button class="btn" id="pdfBtn">📄 Salvar PDF</button>
+    </section>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
