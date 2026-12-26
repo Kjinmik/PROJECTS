@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F5D45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Receitas">
+<title>Receitas da Mamãe</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.24.0/dist/umd/lucide.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<style>
+:root{
+  --bg:#F5F1E9; --surface:#FBF8F2; --ink:#3A3F44; --muted:#7A7F84;
+  --forest:#2F5D45; --tomato:#D24B36; --line:#E3DCCD; --paper:#FFFDF8;
+  --display:"Bodoni Moda","Didot",Georgia,serif; --sans:"Archivo",system-ui,sans-serif;
+}
+:root[data-theme="dark"]{
+  --bg:#1B2019; --surface:#232A21; --ink:#ECE7DC; --muted:#A3A89C;
+  --forest:#8FBF9F; --tomato:#E8795F; --line:#333C31; --paper:#232A21;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1B2019; --surface:#232A21; --ink:#ECE7DC; --muted:#A3A89C;
+    --forest:#8FBF9F; --tomato:#E8795F; --line:#333C31; --paper:#232A21;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s;min-height:100vh;min-height:100dvh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{max-width:900px;margin:0 auto;padding:0 clamp(16px,4vw,28px)}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--tomato);font-weight:600}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.01em;line-height:1.1}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;-webkit-tap-highlight-color:transparent}
+input,textarea{background:transparent;border:0;outline:none;width:100%}
+[hidden]{display:none!important}
+
+/* cabeçalho */
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.brand{font-family:var(--display);font-style:italic;font-size:clamp(17px,4vw,20px);cursor:pointer;white-space:nowrap}
+.nav-actions{display:flex;gap:8px}
+.ibtn{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;transition:transform .3s,background .2s;flex-shrink:0}
+.ibtn:hover{transform:rotate(-8deg);background:var(--surface)}
+
+/* decoração */
+.deco{position:absolute;pointer-events:none;color:var(--forest);opacity:.16}
+.hero{position:relative;padding:clamp(44px,8vw,80px) 0 clamp(28px,5vw,44px);text-align:center;overflow:hidden}
+.hero .deco.l{left:-40px;top:20px;width:170px}
+.hero .deco.r{right:-30px;bottom:-10px;width:190px;transform:rotate(18deg)}
+.hero h1{font-size:clamp(40px,9vw,72px)}
+.hero h1 em{color:var(--forest);font-style:italic;font-weight:400}
+.rule{width:64px;height:1px;background:var(--tomato);margin:24px auto 0}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border:1px solid var(--ink);border-radius:2px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;transition:all .25s;white-space:nowrap}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.primary{background:var(--forest);border-color:var(--forest);color:#FBF8F2}
+.btn.primary:hover{background:var(--tomato);border-color:var(--tomato)}
+.btn.ghost{border-color:transparent;text-decoration:underline;text-underline-offset:4px;text-transform:none;letter-spacing:0;font-size:14px;padding:8px}
+.btn.ghost:hover{background:none;color:var(--tomato)}
+.btn.danger{color:var(--tomato);border-color:var(--tomato)}
+.btn.danger:hover{background:var(--tomato);border-color:var(--tomato);color:#fff}
+.icon-btn{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:var(--muted);transition:color .2s,background .2s;flex-shrink:0}
+.icon-btn:hover{color:var(--tomato);background:var(--line)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:26px}
+.toolbar .group{display:flex;flex-wrap:wrap;gap:8px}
+
+/* biblioteca */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-bottom:64px}
+.card{position:relative;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:transform .3s,box-shadow .3s;display:flex;flex-direction:column;overflow:hidden;animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px rgba(0,0,0,.35)}
+.card .thumb{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--line)}
+.card .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-size:23px}
+.card small{color:var(--muted);font-size:13px;margin-top:auto}
+.card:not(:has(.thumb))::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--forest)}
+.empty{grid-column:1/-1;text-align:center;padding:48px 16px;border:1px dashed var(--line);color:var(--muted)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* detalhe */
+.recipe{background:var(--surface);border:1px solid var(--line);padding:clamp(20px,5vw,48px);margin-bottom:56px;animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:26px}
+.photos:empty{display:none}
+.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.photos img:only-child{grid-column:1/-1;aspect-ratio:16/10}
+.meta{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:26px}
+.meta h2{font-size:clamp(30px,6vw,42px);margin-top:6px;word-break:break-word}
+.scaler{display:flex;align-items:center;gap:10px;border:1px solid var(--line);padding:5px}
+.scaler button{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;transition:background .2s}
+.scaler button:hover{background:var(--line)}
+.scaler output{min-width:110px;text-align:center;font-family:var(--display);font-size:18px}
+h3.sec{font-size:clamp(22px,4vw,26px);margin:0 0 14px;display:flex;align-items:center;gap:12px}
+h3.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+ul.ing{list-style:none}
+ul.ing li{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line);animation:rise .4s both}
+ul.ing li > span:last-child{overflow-wrap:anywhere;min-width:0}
+ul.ing .qty{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0;font-family:var(--display);font-style:italic;font-size:19px;color:var(--forest)}
+ul.ing .unit{font-family:var(--sans);font-style:normal;font-size:15px;font-weight:500;color:var(--ink);opacity:.8;overflow-wrap:anywhere}
+ol.steps{list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:52px 1fr;gap:10px;padding:16px 0;border-bottom:1px solid var(--line)}
+ol.steps li::before{content:counter(s,decimal-leading-zero);font-family:var(--display);font-size:26px;color:var(--tomato);line-height:1}
+.notes{margin-top:28px;padding:18px 20px;border-left:3px solid var(--tomato);background:var(--paper);font-style:italic;color:var(--muted);white-space:pre-wrap}
+form.add{display:grid;grid-template-columns:1fr 1fr 1.6fr auto;gap:10px;margin-top:18px;align-items:end}
+form.add input{border-bottom:1px solid var(--line);padding:10px 2px;transition:border-color .2s}
+form.add input:focus{border-color:var(--forest)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+
+/* editor */
+.field{display:block;margin-bottom:22px}
+.field > span{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field input,.field textarea{border-bottom:1px solid var(--line);padding:10px 2px;font-size:17px;transition:border-color .2s}
+.field input:focus,.field textarea:focus{border-color:var(--forest)}
+.field textarea{min-height:110px;resize:vertical;line-height:1.7;border:1px solid var(--line);padding:12px;background:var(--paper)}
+.row3{display:grid;grid-template-columns:90px 1fr 2fr 34px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.row3 input{padding:8px 2px}
+.editor-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px}
+.photo-slots{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:26px}
+.slot{position:relative;aspect-ratio:4/3;border:1px dashed var(--line);display:grid;place-items:center;cursor:pointer;overflow:hidden;color:var(--muted);transition:border-color .2s}
+.slot:hover{border-color:var(--forest)}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot .rm{position:absolute;top:6px;right:6px;background:var(--bg);border-radius:50%;width:30px;height:30px;display:grid;place-items:center;color:var(--tomato);z-index:1}
+.slot input{display:none}
+
+/* toast + rodapé */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,160%);background:var(--ink);color:var(--bg);padding:12px 20px;font-size:14px;transition:transform .4s cubic-bezier(.2,.7,.2,1);z-index:30;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--forest);vertical-align:middle;margin-right:6px}
+.dot.off{background:var(--tomato)}
+.foot{padding:24px 0 calc(40px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:12px;letter-spacing:.12em}
+
+/* celular */
+@media (max-width:640px){
+  .hero .deco.l{width:110px;left:-30px}
+  .hero .deco.r{width:120px}
+  form.add{grid-template-columns:1fr 1fr}
+  form.add input:nth-child(3){grid-column:1/-1}
+  form.add .btn{grid-column:1/-1}
+  .row3{grid-template-columns:64px 1fr 34px}
+  .row3 input:nth-child(3){grid-column:1/-1;grid-row:2}
+  .row3 .icon-btn{grid-row:1;grid-column:3}
+  .btn{padding:10px 14px}
+  .toolbar .group .btn{flex:1}
+  .grid{grid-template-columns:1fr 1fr;gap:12px}
+  .card h3{font-size:19px}
+  .card .body{padding:14px}
+  .recipe{padding:18px}
+  ul.ing li{grid-template-columns:82px 1fr 30px;gap:10px}
+  .photos{gap:8px}
+}
+@media (max-width:360px){ .grid{grid-template-columns:1fr} }
+
+/* livro (somente impressão) */
+.book{display:none}
+@page{size:A5;margin:16mm 14mm 18mm}
+@media print{
+  :root,:root[data-theme="dark"]{--bg:#fff;--surface:#fff;--ink:#222;--muted:#666;--forest:#2F5D45;--tomato:#B9432F;--line:#d8d2c4;--paper:#fff}
+  body{background:#fff}
+  body::before,header,.app,.toast,.foot{display:none!important}
+  .book{display:block;color:#222;font-family:var(--sans)}
+  .bk-page{break-before:page;page-break-before:always}
+  .bk-page:first-child{break-before:auto;page-break-before:auto}
+  .bk-cover{text-align:center;padding-top:60mm}
+  .bk-cover h1{font-family:var(--display);font-size:38pt;font-style:italic;color:#2F5D45}
+  .bk-cover p{color:#666;margin-top:10mm;font-size:11pt}
+  .bk-toc{padding:0}
+  .bk-toc li{list-style:none;display:flex;justify-content:space-between;border-bottom:1px dotted #bbb;padding:3mm 0;font-size:11pt}
+  .bk-title{font-family:var(--display);font-size:26pt;margin-bottom:3mm;line-height:1.1}
+  .bk-meta{color:#B9432F;font-size:9pt;letter-spacing:.15em;text-transform:uppercase;margin-bottom:5mm}
+  .bk-photo{width:100%;max-height:70mm;object-fit:cover;margin-bottom:5mm}
+  .bk-photos{display:flex;gap:4mm;margin-bottom:5mm}
+  .bk-photos img{width:50%;height:48mm;object-fit:cover}
+  .bk-sec{font-family:var(--display);font-size:13pt;border-bottom:1px solid #ddd;padding-bottom:1mm;margin:5mm 0 3mm}
+  .bk-ing{list-style:none;padding:0}
+  .bk-ing li{display:flex;gap:4mm;font-size:10.5pt;padding:1.4mm 0;border-bottom:1px dotted #e3e3e3}
+  .bk-ing b{font-family:var(--display);font-style:italic;color:#2F5D45;min-width:30mm;font-weight:400}
+  .bk-steps{list-style:none;padding:0;counter-reset:s}
+  .bk-steps li{counter-increment:s;font-size:10.5pt;margin-bottom:2.2mm;padding-left:8mm;position:relative}
+  .bk-steps li::before{content:counter(s);position:absolute;left:0;top:0;font-family:var(--display);color:#B9432F}
+  .bk-notes{font-style:italic;color:#555;font-size:10pt;margin-top:4mm;border-left:2px solid #B9432F;padding-left:3mm;white-space:pre-wrap}
+}
+/* rodapé flutuante */
+main.app{padding-bottom:120px}
+.dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;display:flex;align-items:center;justify-content:space-between;width:min(560px,calc(100vw - 20px));padding:8px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:999px;box-shadow:0 18px 40px -22px rgba(0,0,0,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);max-width:calc(100vw - 16px)}
+.dock button{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1 1 0;min-width:0;color:var(--ink);font-size:10px;line-height:1.15;text-align:center}
+.dock .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--line);transition:background .2s,transform .2s,color .2s}
+.dock svg{width:20px;height:20px;stroke-width:1.6}
+.dock button:hover .ic{background:var(--forest);color:#FBF8F2}
+.dock button:active .ic{transform:scale(.92)}
+.dock .main{flex:1.25 1 0;transform:translateY(-14px)}
+.dock .main .ic{width:58px;height:58px;background:var(--forest);color:#FBF8F2;box-shadow:0 8px 18px -8px var(--forest)}
+.dock .main .ic svg{width:24px;height:24px}
+.dock .main:hover .ic{background:var(--tomato)}
+.dock .lbl{opacity:.85;max-width:100%;overflow-wrap:anywhere}
+@media print{.dock,.sheet-bg{display:none!important}}
+@media (max-width:420px){
+  .dock{gap:0;padding:6px}
+  .dock .ic{width:42px;height:42px}
+  .dock .main .ic{width:54px;height:54px}
+  .dock .lbl{font-size:9.5px}
+}
+
+/* configurações */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:40;display:grid;place-items:end center;padding:16px}
+.sheet{background:var(--surface);border:1px solid var(--line);width:min(420px,100%);padding:24px;margin-bottom:calc(96px + env(safe-area-inset-bottom))}
+.sheet h3{font-size:26px;margin-bottom:18px}
+.sub{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line)}
+.seg button{padding:12px 6px;font-size:14px;transition:background .2s,color .2s}
+.seg button[aria-pressed="true"]{background:var(--forest);color:#FBF8F2}
+.sheet .actions{justify-content:flex-end}
+.sheet .hint{font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+.pals{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pal{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 2px;border:1px solid var(--line);font-size:12px;transition:border-color .2s,box-shadow .2s}
+.pal i{width:30px;height:30px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.pal[aria-pressed="true"]{border-color:var(--forest);box-shadow:0 0 0 1px var(--forest)}
+
+/* excluir: segurar 2 segundos */
+.hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none}
+.hold .fill{position:absolute;inset:0;background:var(--tomato);transform:scaleX(0);transform-origin:left;z-index:0}
+.hold .lbl2{position:relative;z-index:1;display:inline-flex;gap:8px;align-items:center;transition:color .2s}
+.hold.holding .lbl2{color:#fff}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <span class="brand" id="home">Receitas da Mamãe</span>
+    <div class="nav-actions">
+      <button class="ibtn" id="themeBtn" aria-label="Alternar tema"></button>
+    </div>
+  </div>
+</header>
+
+<!-- BIBLIOTECA -->
+<main class="app" id="viewList">
+  <section class="hero">
+    <svg class="deco l" viewBox="0 0 200 200" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M100 190 C100 120 96 70 100 10"/><g fill="currentColor"><ellipse cx="80" cy="60" rx="22" ry="10" transform="rotate(-35 80 60)"/><ellipse cx="120" cy="60" rx="22" ry="10" transform="rotate(35 120 60)"/><ellipse cx="74" cy="110" rx="26" ry="11" transform="rotate(-30 74 110)"/><ellipse cx="126" cy="110" rx="26" ry="11" transform="rotate(30 126 110)"/><ellipse cx="80" cy="155" rx="22" ry="9" transform="rotate(-25 80 155)"/><ellipse cx="120" cy="155" rx="22" ry="9" transform="rotate(25 120 155)"/></g></svg>
+    <svg class="deco r" viewBox="0 0 200 200" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M40 180 C70 120 120 80 170 30"/><g fill="currentColor"><circle cx="90" cy="130" r="9"/><circle cx="115" cy="104" r="9"/><circle cx="140" cy="78" r="9"/><circle cx="165" cy="52" r="9"/></g></svg>
+    <div class="wrap">
+      <span class="eyebrow">Caderno de família</span>
+      <h1>Suas receitas, <em>guardadas</em></h1>
+      <div class="rule"></div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<!-- DETALHE -->
+<main class="app wrap" id="viewDetail" hidden>
+  <div class="toolbar">
+    <button class="btn ghost" id="backBtn"><span data-icon="arrow-left"></span>Voltar</button>
+    <div class="group">
+      <button class="btn" id="editBtn"><span data-icon="pencil"></span>Editar</button>
+      <button class="btn" id="onePdf"><span data-icon="file-down"></span>PDF</button>
+    </div>
+  </div>
+  <article class="recipe" id="recipeCard"></article>
+</main>
+
+<!-- EDITOR -->
+<main class="app wrap" id="viewEditor" hidden>
+  <div class="editor-head">
+    <button class="btn ghost" id="cancelBtn"><span data-icon="arrow-left"></span>Cancelar</button>
+    <button class="btn danger hold" id="delBtn" type="button" aria-label="Segure por 2 segundos para excluir"><span class="fill"></span><span class="lbl2"><span data-icon="trash-2"></span>Segure 2 s para excluir</span></button>
+  </div>
+  <form id="editForm" class="recipe">
+    <div class="photo-slots" id="photoSlots"></div>
+
+    <label class="field"><span>Nome</span><input id="fTitle" required></label>
+    <label class="field"><span>Porções</span><input id="fBase" type="number" min="1" max="50" value="4" required></label>
+
+    <h3 class="sec">Ingredientes</h3>
+    <div id="fIng"></div>
+    <div class="actions"><button type="button" class="btn ghost" id="addRow"><span data-icon="plus"></span>Adicionar linha</button></div>
+
+    <h3 class="sec" style="margin-top:34px">Modo de preparo</h3>
+    <label class="field"><textarea id="fSteps" aria-label="Modo de preparo"></textarea></label>
+
+    <label class="field"><span>Anotações</span><textarea id="fNotes"></textarea></label>
+
+    <div class="actions"><button class="btn primary" type="submit"><span data-icon="check"></span>Salvar</button></div>
+  </form>
+</main>
+
+<footer class="foot"><span class="dot" id="netDot"></span><span id="netText">Online</span></footer>
+
+<nav class="dock" aria-label="Ações">
+  <button id="backupBtn" aria-label="Download do backup"><span class="ic" data-icon="download"></span></button>
+  <button id="restoreBtn" aria-label="Upload do backup"><span class="ic" data-icon="upload"></span></button>
+  <button id="newBtn" class="main" aria-label="Criar anotações"><span class="ic" data-icon="plus"></span></button>
+  <button id="bookBtn" aria-label="Baixar o livro em PDF"><span class="ic" data-icon="book-open"></span></button>
+  <button id="cfgBtn" aria-label="Configurações"><span class="ic" data-icon="settings"></span></button>
+</nav>
+
+<div class="sheet-bg" id="cfgSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Configurações">
+    <h3>Configurações</h3>
+    <p class="sub">Aparência</p>
+    <div class="seg">
+      <button data-t="auto">Automático</button>
+      <button data-t="light">Claro</button>
+      <button data-t="dark">Escuro</button>
+    </div>
+    <p class="sub" style="margin-top:22px">Tema</p>
+    <div class="pals" id="pals"></div>
+    <p class="sub" style="margin-top:24px">App</p>
+    <button class="btn primary" id="installBtn" hidden style="width:100%"><span data-icon="download"></span>Baixar o app</button>
+    <p class="hint" id="installHint" hidden></p>
+    <div class="actions"><button class="btn ghost" id="cfgClose">Fechar</button></div>
+  </div>
+</div>
+
+<div class="book" id="book"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---------- armazenamento ---------- */
+const KEY = "receitas-da-mamae-v1";
+const MAX_PHOTOS = 2;
+const FRAC = [[0,""],[1/8,"⅛"],[1/4,"¼"],[1/3,"⅓"],[3/8,"⅜"],[1/2,"½"],[5/8,"⅝"],[2/3,"⅔"],[3/4,"¾"],[7/8,"⅞"]];
+const SEED = [{
+  id: "seed-cenoura", title: "Bolo de cenoura", base: 4, notes: "", photos: [],
+  ingredients: [
+    {q:3,u:"unid.",n:"cenouras médias"},{q:3,u:"unid.",n:"ovos"},{q:1,u:"xíc.",n:"de óleo"},
+    {q:2,u:"xíc.",n:"de açúcar"},{q:2,u:"xíc.",n:"de farinha de trigo"},{q:1,u:"colh. (chá)",n:"de fermento em pó"}],
+  steps: ["Bata os ovos com o açúcar até ficar claro e cremoso.",
+    "Junte a cenoura batida no liquidificador com o óleo e misture bem.",
+    "Peneire a farinha com o fermento e incorpore delicadamente.",
+    "Asse em forma untada a 180 °C por cerca de 40 minutos, até o palito sair seco."]
+}];
+function loadAll(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(d)) return d.map(r => ({photos:[], ...r})); }catch{}
+  return SEED.map(r => ({...r}));
+}
+let recipes = loadAll();
+function saveAll(){
+  try{ localStorage.setItem(KEY, JSON.stringify(recipes)); return true; }
+  catch{ toast("Sem espaço neste aparelho. Remova fotos ou exporte um backup."); return false; }
+}
+const uid = () => "r" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const find = id => recipes.find(r => r.id === id);
+
+/* ---------- utilidades ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmt(x){
+  if (!isFinite(x) || x <= 0) return "0";
+  const whole = Math.floor(x), frac = x - whole;
+  let best = FRAC[0], diff = Infinity;
+  for (const f of FRAC){ const d = Math.abs(frac - f[0]); if (d < diff){ diff = d; best = f; } }
+  if (best[0] === 0) return whole ? String(whole) : "0";
+  if (best[0] === 1) return String(whole + 1);
+  return (whole ? whole + " " : "") + best[1];
+}
+function parseQty(s){
+  s = String(s).trim().replace(",", ".");
+  let m = s.match(/^(\d+)\s+(\d+)\/(\d+)$/); if (m) return +m[1] + (+m[2]/+m[3]);
+  m = s.match(/^(\d+)\/(\d+)$/); if (m) return +m[1]/+m[2];
+  const n = parseFloat(s); return isNaN(n) ? NaN : n;
+}
+function icons(){ if (window.lucide) lucide.createIcons(); }
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+function setIcon(el, name){ el.innerHTML = `<i data-lucide="${name}"></i>`; }
+document.querySelectorAll("[data-icon]").forEach(el => setIcon(el, el.dataset.icon));
+function download(name, text){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type:"application/json"}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- fotos: reduz para caber no aparelho ---------- */
+function compressImage(file){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const max = 1000, k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg", 0.78));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(); };
+    img.src = url;
+  });
+}
+
+/* ---------- navegação ---------- */
+let current = null, scale = null, draftPhotos = [];
+function show(view){
+  ["viewList","viewDetail","viewEditor"].forEach(v => $(v).hidden = v !== view);
+  window.scrollTo({top:0, behavior:"instant"});
+  icons();
+}
+function goList(){ current = null; renderList(); show("viewList"); }
+function goDetail(id){
+  const r = find(id); if (!r) return goList();
+  current = id; scale = r.base; renderDetail(); show("viewDetail");
+}
+function goEditor(id){
+  current = id || null;
+  const r = id ? find(id) : {title:"", base:4, ingredients:[], steps:[], notes:"", photos:[]};
+  draftPhotos = [...(r.photos || [])];
+  $("fTitle").value = r.title; $("fBase").value = r.base;
+  $("fIng").innerHTML = "";
+  (r.ingredients.length ? r.ingredients : [{q:"",u:"",n:""}]).forEach(addRow);
+  $("fSteps").value = r.steps.join("\n"); $("fNotes").value = r.notes || "";
+  $("delBtn").hidden = !id;
+  renderSlots();
+  show("viewEditor");
+}
+
+/* ---------- biblioteca ---------- */
+function renderList(){
+  const g = $("grid");
+  if (!recipes.length){ g.innerHTML = `<div class="empty">Nenhuma receita ainda.</div>`; return; }
+  g.innerHTML = recipes.map((r,i) => `
+    <div class="card" data-id="${r.id}" style="animation-delay:${i*50}ms" tabindex="0" role="button">
+      ${r.photos[0] ? `<img class="thumb" src="${r.photos[0]}" alt="">` : ""}
+      <div class="body">
+        <h3>${esc(r.title)}</h3>
+        <small>${r.ingredients.length} ingredientes · rende ${r.base}</small>
+      </div>
+    </div>`).join("");
+}
+$("grid").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) goDetail(c.dataset.id); });
+$("grid").addEventListener("keydown", e => { if (e.key === "Enter"){ const c = e.target.closest(".card"); if (c) goDetail(c.dataset.id); } });
+$("newBtn").onclick = () => goEditor();
+$("home").onclick = goList;
+
+/* backup */
+$("backupBtn").onclick = () => {
+  const stamp = new Date().toISOString().slice(0,10);
+  download(`receitas-backup-${stamp}.json`, JSON.stringify({app:"receitas-da-mamae", version:1, exportedAt:new Date().toISOString(), recipes}, null, 2));
+  toast("Backup baixado");
+};
+$("restoreBtn").onclick = () => $("restoreFile").click();
+$("restoreFile").onchange = async e => {
+  const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+  try{
+    const data = JSON.parse(await file.text());
+    const list = Array.isArray(data) ? data : data.recipes;
+    if (!Array.isArray(list)) throw new Error();
+    let added = 0, updated = 0;
+    for (const r of list){
+      if (!r || !r.title) continue;
+      const clean = {id: r.id || uid(), title:String(r.title), base:Math.max(1,+r.base||4),
+        ingredients:(r.ingredients||[]).map(i=>({q:+i.q||0,u:String(i.u||""),n:String(i.n||"")})),
+        steps:(r.steps||[]).map(String), notes:String(r.notes||""), photos:(r.photos||[]).slice(0,MAX_PHOTOS)};
+      const idx = recipes.findIndex(x => x.id === clean.id);
+      if (idx >= 0){ recipes[idx] = clean; updated++; } else { recipes.push(clean); added++; }
+    }
+    if (saveAll()){ renderList(); toast(`Restaurado: ${added} novas, ${updated} atualizadas`); }
+  }catch{ toast("Arquivo de backup inválido."); }
+};
+
+/* ---------- detalhe ---------- */
+function renderDetail(){
+  const r = find(current); if (!r) return goList();
+  const ratio = scale / r.base;
+  $("recipeCard").innerHTML = `
+    ${r.photos.length ? `<div class="photos">${r.photos.map(p=>`<img src="${p}" alt="">`).join("")}</div>` : ""}
+    <div class="meta">
+      <h2>${esc(r.title)}</h2>
+      <div class="scaler">
+        <button id="less" aria-label="Diminuir porções"><span data-icon="minus"></span></button>
+        <output>${scale} ${scale===1?"porção":"porções"}</output>
+        <button id="more" aria-label="Aumentar porções"><span data-icon="plus"></span></button>
+      </div>
+    </div>
+    <h3 class="sec">Ingredientes</h3>
+    <ul class="ing">${r.ingredients.map((i,idx)=>`
+      <li><span class="qty"><span>${fmt(i.q*ratio)}</span><span class="unit">${esc(i.u)}</span></span><span>${esc(i.n)}</span></li>`).join("")}
+    </ul>
+    <div class="actions"><button class="btn" id="copy"><span data-icon="copy"></span>Copiar lista</button></div>
+    <h3 class="sec" style="margin-top:40px">Modo de preparo</h3>
+    <ol class="steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+    ${r.notes ? `<div class="notes">${esc(r.notes)}</div>` : ""}
+  `;
+  $("more").onclick = () => { scale = Math.min(50, scale+1); renderDetail(); };
+  $("less").onclick = () => { scale = Math.max(1, scale-1); renderDetail(); };
+  $("copy").onclick = () => copyText(r, scale);
+  icons();
+}
+async function copyText(r, s){
+  const ratio = s / r.base;
+  const text = `${r.title} (${s} porções)\n\n` + r.ingredients.map(i => `• ${fmt(i.q*ratio)} ${i.u} ${i.n}`.replace(/\s+/g," ").trim()).join("\n");
+  try{ await navigator.clipboard.writeText(text); toast("Lista copiada"); }
+  catch{
+    const ta = document.createElement("textarea"); ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("Lista copiada"); }catch{ toast("Não foi possível copiar"); }
+    ta.remove();
+  }
+}
+$("backBtn").onclick = goList;
+$("editBtn").onclick = () => goEditor(current);
+$("onePdf").onclick = () => savePdf([find(current)]);
+
+/* ---------- editor ---------- */
+function renderSlots(){
+  const wrap = $("photoSlots");
+  let html = draftPhotos.map((p,i)=>`
+    <div class="slot"><img src="${p}" alt="Foto ${i+1}">
+      <button type="button" class="rm" data-rm="${i}" aria-label="Remover foto"><span data-icon="x"></span></button></div>`).join("");
+  if (draftPhotos.length < MAX_PHOTOS)
+    html += `<label class="slot"><span data-icon="image-plus"></span><input type="file" accept="image/*" id="photoIn"></label>`;
+  wrap.innerHTML = html;
+  wrap.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { draftPhotos.splice(+b.dataset.rm,1); renderSlots(); });
+  const inp = $("photoIn");
+  if (inp) inp.onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try{ draftPhotos.push(await compressImage(f)); renderSlots(); }
+    catch{ toast("Não foi possível carregar a foto."); }
+  };
+  wrap.querySelectorAll("[data-icon]").forEach(el => setIcon(el, el.dataset.icon));
+  icons();
+}
+function addRow(i){
+  const row = document.createElement("div");
+  row.className = "row3";
+  row.innerHTML = `
+    <input placeholder="Qtd." value="${i.q===""?"":esc(fmt(i.q))}" inputmode="decimal" aria-label="Quantidade">
+    <input placeholder="Unidade" value="${esc(i.u)}" aria-label="Unidade">
+    <input placeholder="Ingrediente" value="${esc(i.n)}" aria-label="Ingrediente">
+    <button type="button" class="icon-btn" aria-label="Remover linha"><span data-icon="x"></span></button>`;
+  row.querySelector(".icon-btn").onclick = () => row.remove();
+  $("fIng").appendChild(row);
+  setIcon(row.querySelector("[data-icon]"), "x"); icons();
+}
+$("addRow").onclick = () => addRow({q:"",u:"",n:""});
+$("cancelBtn").onclick = () => current ? goDetail(current) : goList();
+/* excluir: só apaga se o botão ficar pressionado por 2 segundos */
+const delBtn = $("delBtn"), HOLD_MS = 2000;
+let holdT = null, holdRaf = null, holdStart = 0;
+function holdReset(){
+  clearTimeout(holdT); cancelAnimationFrame(holdRaf); holdT = null;
+  delBtn.classList.remove("holding");
+  delBtn.querySelector(".fill").style.transform = "scaleX(0)";
+}
+function holdTick(){
+  const p = Math.min(1, (Date.now() - holdStart) / HOLD_MS);
+  delBtn.querySelector(".fill").style.transform = `scaleX(${p})`;
+  if (p < 1) holdRaf = requestAnimationFrame(holdTick);
+}
+function deleteCurrent(){
+  if (!current) return;
+  recipes = recipes.filter(r => r.id !== current);
+  if (saveAll()){ current = null; toast("Receita excluída"); goList(); }
+}
+delBtn.addEventListener("pointerdown", e => {
+  if (!current || holdT) return;
+  e.preventDefault();
+  holdStart = Date.now();
+  delBtn.classList.add("holding");
+  holdRaf = requestAnimationFrame(holdTick);
+  holdT = setTimeout(() => { holdReset(); deleteCurrent(); }, HOLD_MS);
+});
+["pointerup","pointerleave","pointercancel"].forEach(ev => delBtn.addEventListener(ev, () => { if (holdT) { holdReset(); toast("Continue segurando para excluir"); } }));
+delBtn.addEventListener("contextmenu", e => e.preventDefault());
+$("editForm").onsubmit = e => {
+  e.preventDefault();
+  const ingredients = [...$("fIng").querySelectorAll(".row3")].map(row => {
+    const [q,u,n] = row.querySelectorAll("input");
+    return {q: parseQty(q.value), u: u.value.trim(), n: n.value.trim()};
+  }).filter(i => !isNaN(i.q) && i.n);
+  const data = {
+    title: $("fTitle").value.trim(),
+    base: Math.max(1, parseInt($("fBase").value,10) || 4),
+    ingredients,
+    steps: $("fSteps").value.split("\n").map(s=>s.trim()).filter(Boolean),
+    notes: $("fNotes").value.trim(),
+    photos: draftPhotos.slice(0, MAX_PHOTOS)
+  };
+  if (current) Object.assign(find(current), data);
+  else { current = uid(); recipes.unshift({id: current, ...data}); }
+  if (saveAll()){ toast("Salvo"); goDetail(current); }
+};
+
+/* ---------- PDF (baixado como arquivo, sem janela de impressão) ---------- */
+const PDF_FRAC = {"⅛":"1/8","⅜":"3/8","⅝":"5/8","⅞":"7/8","⅓":"1/3","⅔":"2/3"};
+const pdfText = s => String(s ?? "").replace(/[⅛⅜⅝⅞⅓⅔]/g, c => PDF_FRAC[c]);
+async function savePdf(list){
+  if (!list.length) return;
+  if (!window.jspdf){ toast("O gerador de PDF ainda está carregando. Tente de novo."); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:"mm", format:"a5"});
+  const W = 148, H = 210, M = 16, CW = W - 2*M;
+  const GREEN=[47,93,69], RED=[185,67,47], DARK=[34,34,34], GREY=[110,110,110];
+  let y = M;
+  const newPage = () => { doc.addPage(); y = M; };
+  const ensure = h => { if (y + h > H - M) newPage(); };
+  const write = (text, size, style, color, lh) => {
+    doc.setFont("helvetica", style || "normal"); doc.setFontSize(size); doc.setTextColor(...(color || DARK));
+    const step = lh || size * 0.45;
+    for (const ln of doc.splitTextToSize(pdfText(text), CW)){ ensure(step); doc.text(ln, M, y); y += step; }
+  };
+  if (list.length > 1){
+    y = 70;
+    doc.setFont("times", "italic"); doc.setFontSize(34); doc.setTextColor(...GREEN);
+    doc.text("Receitas da Mamãe", W/2, y, {align:"center"});
+    y += 12; doc.setFont("helvetica", "normal"); doc.setFontSize(11); doc.setTextColor(...GREY);
+    doc.text(`${list.length} receitas · ${new Date().toLocaleDateString("pt-BR")}`, W/2, y, {align:"center"});
+    newPage();
+    write("Sumário", 20, "bold", DARK, 9); y += 4;
+    list.forEach((r, i) => { ensure(8); doc.setFont("helvetica", "normal"); doc.setFontSize(11); doc.setTextColor(...DARK); doc.text(pdfText(`${i+1}. ${r.title}`), M, y); y += 7; });
+  }
+  for (const r of list){
+    newPage();
+    write(r.title, 20, "bold", DARK, 9);
+    write(`Rende ${r.base} porção${r.base > 1 ? "es" : ""}`, 8.5, "bold", RED, 6);
+    y += 2;
+    if (r.photos && r.photos.length){
+      const pw = r.photos.length === 1 ? CW : (CW - 4) / 2, ph = pw * 0.75;
+      ensure(ph + 5);
+      r.photos.forEach((p, i) => { try{ doc.addImage(p, "JPEG", M + i*(pw + 4), y, pw, ph); }catch{} });
+      y += ph + 5;
+    }
+    write("Ingredientes", 12, "bold", GREEN, 7);
+    r.ingredients.forEach(i => write(`${fmt(i.q)} ${i.u}   ${i.n}`, 10.5, "normal", DARK, 6));
+    y += 3;
+    write("Modo de preparo", 12, "bold", GREEN, 7);
+    r.steps.forEach((s, idx) => write(`${idx+1}. ${s}`, 10.5, "normal", DARK, 5.6));
+    if (r.notes){ y += 3; write(r.notes, 9.5, "italic", GREY, 5); }
+  }
+  const base = list.length === 1 ? list[0].title : "Receitas da Mamãe";
+  doc.save(base.replace(/[\\/:*?"<>|]/g, "") + ".pdf");
+  toast("PDF baixado");
+}
+
+/* ---------- livro PDF ---------- */
+function printBook(list){
+  if (!list.length) return;
+  const title = list.length === 1 ? list[0].title : "Receitas da Mamãe";
+  const date = new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"});
+  const cover = list.length > 1 ? `
+    <section class="bk-page bk-cover"><h1>${esc(title)}</h1><p>${list.length} receitas · ${date}</p></section>
+    <section class="bk-page"><h2 class="bk-title">Sumário</h2>
+      <ol class="bk-toc">${list.map((r,i)=>`<li><span>${esc(r.title)}</span><span>${i+1}</span></li>`).join("")}</ol>
+    </section>` : "";
+  const pages = list.map(r => `
+    <section class="bk-page">
+      ${r.photos.length ? `<div class="bk-photos">${r.photos.map(p=>`<img src="${p}" alt="">`).join("")}</div>` : ""}
+      <div class="bk-title">${esc(r.title)}</div>
+      <div class="bk-meta">Rende ${r.base} porção${r.base>1?"es":""}</div>
+      <div class="bk-sec">Ingredientes</div>
+      <ul class="bk-ing">${r.ingredients.map(i=>`<li><b>${fmt(i.q)} ${esc(i.u)}</b><span>${esc(i.n)}</span></li>`).join("")}</ul>
+      <div class="bk-sec">Modo de preparo</div>
+      <ol class="bk-steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+      ${r.notes ? `<div class="bk-notes">${esc(r.notes)}</div>` : ""}
+    </section>`).join("");
+  $("book").innerHTML = cover + pages;
+  const prev = document.title, st = root.getAttribute("style");
+  document.title = title; root.removeAttribute("style");
+  const restore = () => { document.title = prev; if (st) root.setAttribute("style", st); removeEventListener("afterprint", restore); };
+  addEventListener("afterprint", restore);
+  setTimeout(() => window.print(), 50);
+}
+$("bookBtn").onclick = () => savePdf(recipes);
+
+/* ---------- tema ---------- */
+const root = document.documentElement;
+try{ const t = localStorage.getItem("theme"); if (t) root.dataset.theme = t; }catch{}
+
+const PALETTES = {
+  normal:  {name:"Normal",  light:{bg:"#F5F1E9",surface:"#FBF8F2",ink:"#3A3F44",muted:"#7A7F84",forest:"#2F5D45",tomato:"#D24B36",line:"#E3DCCD",paper:"#FFFDF8"},
+                            dark: {bg:"#1B2019",surface:"#232A21",ink:"#ECE7DC",muted:"#A3A89C",forest:"#8FBF9F",tomato:"#E8795F",line:"#333C31",paper:"#232A21"}},
+  choco:   {name:"Choco",   light:{bg:"#E9D5C0",surface:"#F6E9DB",ink:"#2E1C14",muted:"#7A5E4E",forest:"#6B3620",tomato:"#C9742B",line:"#D4B79C",paper:"#FBF3E8"},
+                            dark: {bg:"#1E1613",surface:"#2A1F1A",ink:"#F1E4DA",muted:"#B0998B",forest:"#C99A7A",tomato:"#E0875F",line:"#3D2E27",paper:"#2A1F1A"}},
+  cupcake: {name:"Cupcake", light:{bg:"#FFE0EC",surface:"#FFF1F7",ink:"#4A2439",muted:"#8F5F7A",forest:"#E0558C",tomato:"#5FC4AE",line:"#F3BFD4",paper:"#FFFFFF"},
+                            dark: {bg:"#241823",surface:"#2E202D",ink:"#F6E8F0",muted:"#B79DAE",forest:"#EE9BBE",tomato:"#F7B977",line:"#44303F",paper:"#2E202D"}},
+  rose:    {name:"Rose",    light:{bg:"#F9ECEE",surface:"#FFF6F7",ink:"#4B2E35",muted:"#8C6D74",forest:"#B5566F",tomato:"#D98C8C",line:"#EFD5DA",paper:"#FFFBFC"},
+                            dark: {bg:"#201417",surface:"#2B1D21",ink:"#F4E6E9",muted:"#B69CA3",forest:"#E79BAE",tomato:"#E9A2A2",line:"#3F2C32",paper:"#2B1D21"}},
+  marine:  {name:"Marine",  light:{bg:"#EEF4F8",surface:"#F8FBFD",ink:"#1F3443",muted:"#6A8294",forest:"#1F6F8B",tomato:"#E3A23B",line:"#D3E1EA",paper:"#FFFFFF"},
+                            dark: {bg:"#0F1C25",surface:"#162631",ink:"#E4EEF5",muted:"#93AABB",forest:"#6FBCD6",tomato:"#F0B75A",line:"#24394A",paper:"#162631"}}
+};
+let palette = "normal";
+try{ const p = localStorage.getItem("palette"); if (PALETTES[p]) palette = p; }catch{}
+function applyPalette(){
+  const p = PALETTES[palette][isDark() ? "dark" : "light"];
+  for (const [k,v] of Object.entries(p)) root.style.setProperty(`--${k}`, v);
+  document.querySelector('meta[name="theme-color"]').content = p.forest;
+  document.querySelectorAll("#pals [data-p]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.p === palette)));
+}
+function setPalette(k){
+  palette = k;
+  try{ localStorage.setItem("palette", k); }catch{}
+  applyPalette();
+}
+function isDark(){
+  return root.dataset.theme === "dark" ||
+    (root.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+}
+function paintTheme(){ setIcon($("themeBtn"), isDark() ? "sun" : "moon"); applyPalette(); icons(); }
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", paintTheme);
+$("themeBtn").onclick = () => {
+  root.dataset.theme = isDark() ? "light" : "dark";
+  try{ localStorage.setItem("theme", root.dataset.theme); }catch{}
+  paintTheme();
+};
+
+/* ---------- física de mola ---------- */
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* integra uma mola (rigidez k, amortecimento c) de `from` até `to`; `draw` recebe cada valor */
+function spring(el, from, to, draw, k = 300, c = 20){
+  if (REDUCE){ draw(to); el._s = to; return; }
+  cancelAnimationFrame(el._raf);
+  let x = from, v = 0, last = performance.now();
+  const step = now => {
+    const dt = Math.min(1/30, (now - last) / 1000); last = now;
+    v += (-k * (x - to) - c * v) * dt;
+    x += v * dt;
+    draw(x); el._s = x;
+    if (Math.abs(x - to) > .0005 || Math.abs(v) > .005) el._raf = requestAnimationFrame(step);
+    else { draw(to); el._s = to; }
+  };
+  el._raf = requestAnimationFrame(step);
+}
+/* toque: encolhe com mola e volta com um pequeno repique, como no iPhone */
+const pressables = ".dock button, .btn:not(.hold), .icon-btn";
+let pressed = null;
+function pressTarget(node){
+  const b = node.closest && node.closest(pressables);
+  if (!b) return null;
+  return b.matches(".dock button") ? b.querySelector(".ic") : b;
+}
+document.addEventListener("pointerdown", e => {
+  const el = pressTarget(e.target); if (!el) return;
+  pressed = el;
+  spring(el, el._s ?? 1, .78, v => el.style.transform = `scale(${v})`, 520, 22);
+});
+function release(){
+  if (!pressed) return;
+  const el = pressed; pressed = null;
+  spring(el, el._s ?? .78, 1, v => el.style.transform = `scale(${v})`, 260, 7);
+}
+document.addEventListener("pointerup", release);
+document.addEventListener("pointercancel", release);
+
+/* ---------- configurações ---------- */
+function markTheme(){
+  const mode = root.dataset.theme || "auto";
+  document.querySelectorAll(".seg [data-t]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === mode)));
+}
+function setTheme(mode){
+  if (mode === "auto"){ delete root.dataset.theme; try{ localStorage.removeItem("theme"); }catch{} }
+  else { root.dataset.theme = mode; try{ localStorage.setItem("theme", mode); }catch{} }
+  paintTheme(); markTheme();
+}
+$("cfgBtn").onclick = () => {
+  markTheme(); showInstall(); $("cfgSheet").hidden = false; icons();
+  const s = document.querySelector(".sheet");
+  spring(s, 90, 0, v => s.style.transform = `translateY(${v}px) scale(${1 - Math.abs(v) / 900})`, 260, 10);
+};
+$("cfgClose").onclick = () => { $("cfgSheet").hidden = true; };
+$("cfgSheet").addEventListener("click", e => { if (e.target.id === "cfgSheet") $("cfgSheet").hidden = true; });
+document.querySelectorAll(".seg [data-t]").forEach(b => b.onclick = () => setTheme(b.dataset.t));
+addEventListener("keydown", e => { if (e.key === "Escape") $("cfgSheet").hidden = true; });
+$("pals").innerHTML = Object.entries(PALETTES).map(([k,p]) =>
+  `<button class="pal" data-p="${k}"><i style="background:linear-gradient(135deg, ${p.light.bg} 50%, ${p.light.forest} 50%)"></i>${p.name}</button>`).join("");
+document.querySelectorAll("#pals [data-p]").forEach(b => b.onclick = () => setPalette(b.dataset.p));
+
+/* ---------- instalar o app ---------- */
+let deferredPrompt = null;
+const installBtn = $("installBtn"), installHint = $("installHint");
+const isStandalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+function showInstall(){
+  if (isStandalone){ installBtn.hidden = true; installHint.hidden = false; installHint.textContent = "O app já está instalado neste aparelho."; return; }
+  if (deferredPrompt){ installBtn.hidden = false; installHint.hidden = true; return; }
+  installBtn.hidden = true; installHint.hidden = false;
+  installHint.textContent = isIOS
+    ? "No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”."
+    : "No menu do navegador, escolha “Instalar app” ou “Adicionar à tela inicial”.";
+}
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; showInstall(); });
+addEventListener("appinstalled", () => { deferredPrompt = null; showInstall(); });
+installBtn.onclick = async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null; showInstall();
+};
+
+/* ---------- conexão ---------- */
+function paintNet(){
+  const on = navigator.onLine;
+  $("netDot").classList.toggle("off", !on);
+  $("netText").textContent = on ? "Online" : "Offline";
+}
+addEventListener("online", paintNet); addEventListener("offline", paintNet); paintNet();
+
+/* entrada do rodapé com mola */
+const dock = document.querySelector(".dock");
+spring(dock, 160, 0, v => dock.style.transform = `translateX(-50%) translateY(${v}px)`, 220, 9);
+
+/* ---------- início ---------- */
+renderList(); paintTheme(); show("viewList");
+addEventListener("load", icons);
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>

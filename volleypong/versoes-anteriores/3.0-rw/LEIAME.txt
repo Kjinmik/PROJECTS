@@ -1,0 +1,18 @@
+VOLLEYPONG 3.0 RW - PASTA PARA POSTAR
+
+Arquivos (mantenha todos na mesma pasta, sem renomear):
+- index.html            o jogo (uma página só)
+- manifest.webmanifest  dados de instalação (nome, ícones, tela cheia)
+- sw.js                 service worker: o jogo abre sem internet depois da 1ª visita
+- icon-192.png, icon-512.png, icon-180.png   ícones de instalação
+
+Como postar (qualquer hospedagem estática, precisa ser HTTPS):
+- Netlify Drop: arraste a pasta inteira para app.netlify.com/drop
+- GitHub Pages: envie os arquivos para um repositório e ative Pages na raiz
+
+Como instalar depois de postado:
+- Android (Chrome): menu ⋮ > "Instalar app" ou "Adicionar à tela inicial"
+- iPhone (Safari): Compartilhar > "Adicionar à Tela de Início"
+- Computador (Chrome/Edge): ícone de instalar na barra de endereço
+
+Versão: 3.0 RW

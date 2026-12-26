@@ -1,0 +1,27 @@
+VOLLEYPONG 4.0 INT - PASTA PARA POSTAR
+
+Arquivos (mantenha todos na mesma pasta, sem renomear):
+- index.html            o jogo (uma página só)
+- manifest.webmanifest  dados de instalação (nome, ícones, tela cheia)
+- sw.js                 service worker: o jogo abre sem internet depois da 1ª visita
+- icon-192.png, icon-512.png, icon-180.png   ícones de instalação
+
+Como postar (qualquer hospedagem estática, precisa ser HTTPS):
+- Netlify Drop: arraste a pasta inteira para app.netlify.com/drop
+- GitHub Pages: envie os arquivos para um repositório e ative Pages na raiz
+
+Como instalar depois de postado:
+- Android (Chrome): menu ⋮ > "Instalar app" ou "Adicionar à tela inicial"
+- iPhone (Safari): Compartilhar > "Adicionar à Tela de Início"
+- Computador (Chrome/Edge): ícone de instalar na barra de endereço
+
+Versão: 4.0 INT
+
+NOVIDADES DA 4.0 INT
+- Novo menu principal em painéis opacos (celular, vertical e computador).
+- Perfil offline: nick, idade e bio, salvos só neste aparelho.
+- Cinco CPUs muito difíceis (níveis 6 a 10), 500 moedas cada, na Loja.
+- CPUs mais espertas: não correm atrás de bola que vai para fora.
+- Temas Tubarão Preto e Azul e Tubarão Branco.
+- Personagem Rostinho: desbloqueia com 5 vitórias e reage a cada ponto.
+- Personagem Bússola (grátis): a agulha sempre aponta para a bola.
