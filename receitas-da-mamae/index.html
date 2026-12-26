@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F5D45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Receitas">
+<title>Receitas da Mamãe</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/lucide@1.24.0/dist/umd/lucide.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <filter id="liquid" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.035" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<header>
+  <div class="wrap nav">
+    <span class="brand" id="home">Receitas da Mamãe</span>
+    <div class="nav-actions">
+      <button class="ibtn" id="themeBtn" aria-label="Alternar tema"></button>
+    </div>
+  </div>
+</header>
+
+<!-- BIBLIOTECA -->
+<main class="app" id="viewList">
+  <section class="hero">
+    <svg class="deco l" viewBox="0 0 200 200" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M100 190 C100 120 96 70 100 10"/><g fill="currentColor"><ellipse cx="80" cy="60" rx="22" ry="10" transform="rotate(-35 80 60)"/><ellipse cx="120" cy="60" rx="22" ry="10" transform="rotate(35 120 60)"/><ellipse cx="74" cy="110" rx="26" ry="11" transform="rotate(-30 74 110)"/><ellipse cx="126" cy="110" rx="26" ry="11" transform="rotate(30 126 110)"/><ellipse cx="80" cy="155" rx="22" ry="9" transform="rotate(-25 80 155)"/><ellipse cx="120" cy="155" rx="22" ry="9" transform="rotate(25 120 155)"/></g></svg>
+    <svg class="deco r" viewBox="0 0 200 200" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M40 180 C70 120 120 80 170 30"/><g fill="currentColor"><circle cx="90" cy="130" r="9"/><circle cx="115" cy="104" r="9"/><circle cx="140" cy="78" r="9"/><circle cx="165" cy="52" r="9"/></g></svg>
+    <div class="wrap">
+      <span class="eyebrow">Caderno de família</span>
+      <h1>Suas receitas, <em>guardadas</em></h1>
+      <div class="rule"></div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="search">
+      <span class="search-badge" data-icon="search"></span>
+      <input type="search" id="search" placeholder="Procurar no caderno…" aria-label="Buscar por nome, classe ou ingrediente" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="search-clear" id="searchClear" aria-label="Limpar busca" hidden><span data-icon="x"></span></button>
+    </div>
+    <p class="search-info" id="searchInfo" role="status">Busque por nome, classe ou ingrediente</p>
+    <div class="carousel" aria-label="Classes">
+      <button class="car-btn" id="carPrev" aria-label="Classe anterior"><i data-lucide="chevron-left"></i></button>
+      <div class="filters" id="filters" role="toolbar" aria-label="Filtrar por classe"></div>
+      <button class="car-btn" id="carNext" aria-label="Próxima classe"><i data-lucide="chevron-right"></i></button>
+      <div class="org-slot" id="orgSlot"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<!-- MODO LIVRO (caderno digital) -->
+<main class="app wrap" id="viewBook" hidden>
+  <div class="toolbar">
+    <button class="btn ghost" data-go="list"><span data-icon="arrow-left"></span>Voltar</button>
+    <span class="eyebrow">Modo livro</span>
+  </div>
+  <div id="bookPages"></div>
+</main>
+
+<!-- CALCULADORA DE CUSTOS E VENDAS -->
+<main class="app wrap" id="viewCalc" hidden>
+  <div class="toolbar">
+    <button class="btn ghost" data-go="list"><span data-icon="arrow-left"></span>Voltar</button>
+    <span class="eyebrow">Calculadora</span>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-ctab="custo" aria-selected="true">Custos</button>
+    <button class="tab" role="tab" data-ctab="venda" aria-selected="false">Vendas</button>
+  </div>
+  <div id="calcBody"></div>
+</main>
+
+<!-- LISTA DE COMPRAS -->
+<main class="app wrap" id="viewShop" hidden>
+  <div class="toolbar">
+    <button class="btn ghost" data-go="list"><span data-icon="arrow-left"></span>Voltar</button>
+    <span class="eyebrow">Lista de compras</span>
+  </div>
+  <div id="shopBody"></div>
+</main>
+
+<!-- DETALHE -->
+<main class="app wrap" id="viewDetail" hidden>
+  <div class="toolbar">
+    <button class="btn ghost" id="backBtn"><span data-icon="arrow-left"></span>Voltar</button>
+    <div class="group">
+      <button class="btn" id="favBtn"><span data-icon="heart"></span><span class="fav-label">Favoritar</span></button>
+      <button class="btn" id="editBtn"><span data-icon="pencil"></span>Editar</button>
+      <button class="btn" id="onePdf"><span data-icon="file-down"></span>PDF</button>
+    </div>
+  </div>
+  <article class="recipe" id="recipeCard"></article>
+</main>
+
+<!-- EDITOR -->
+<main class="app wrap" id="viewEditor" hidden>
+  <div class="editor-head">
+    <button class="btn ghost" id="cancelBtn"><span data-icon="arrow-left"></span>Cancelar</button>
+    <button class="btn danger hold" id="delBtn" type="button" aria-label="Segure por 2 segundos para excluir"><span class="fill"></span><span class="lbl2"><span data-icon="trash-2"></span>Segure 2 s para excluir</span></button>
+  </div>
+  <form id="editForm" class="recipe">
+    <div class="photo-slots" id="photoSlots"></div>
+
+    <label class="field"><span>Nome</span><input id="fTitle" required></label>
+    <label class="field"><span>Classe</span><input id="fCat" list="catList" placeholder="Ex.: Bolos, Salgados"></label>
+    <datalist id="catList"></datalist>
+    <label class="field"><span>Porções</span><input id="fBase" type="number" min="1" max="50" value="4" required></label>
+
+    <h3 class="sec">Ingredientes</h3>
+    <div id="fIng"></div>
+    <div class="actions"><button type="button" class="btn ghost" id="addRow"><span data-icon="plus"></span>Adicionar linha</button></div>
+
+    <h3 class="sec" style="margin-top:34px">Modo de preparo</h3>
+    <label class="field"><textarea id="fSteps" aria-label="Modo de preparo"></textarea></label>
+
+    <label class="field"><span>Anotações</span><textarea id="fNotes"></textarea></label>
+
+    <div class="actions"><button class="btn primary" type="submit"><span data-icon="check"></span>Salvar</button></div>
+  </form>
+</main>
+
+<footer class="foot"><span class="dot" id="netDot"></span><span id="netText">Online</span></footer>
+
+<nav class="dock" aria-label="Ações">
+  <button id="bookBtnView" data-go="book" aria-label="Modo livro"><span class="ic" data-icon="book-open"></span></button>
+  <button id="calcBtn" data-go="calc" aria-label="Calculadora de custos e vendas"><span class="ic" data-icon="calculator"></span></button>
+  <button id="newBtn" class="main" aria-label="Nova receita"><span class="ic" data-icon="plus"></span></button>
+  <button id="shopBtn" data-go="shop" aria-label="Lista de compras"><span class="ic" data-icon="shopping-cart"></span></button>
+  <button id="cfgBtn" aria-label="Configurações"><span class="ic" data-icon="settings"></span></button>
+</nav>
+
+<div class="sheet-bg" id="cfgSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Configurações">
+    <h3>Configurações</h3>
+    <div class="sheet-scroll">
+      <p class="sub">Aparência</p>
+      <div class="seg">
+        <button data-t="auto">Automático</button>
+        <button data-t="light">Claro</button>
+        <button data-t="dark">Escuro</button>
+      </div>
+      <p class="sub" style="margin-top:22px">Tema</p>
+      <div class="pals" id="pals"></div>
+      <p class="sub" style="margin-top:24px">Dados</p>
+      <div class="data-btns">
+        <button class="btn" id="backupBtn"><span data-icon="download"></span>Baixar backup</button>
+        <button class="btn" id="restoreBtn"><span data-icon="upload"></span>Restaurar backup</button>
+        <button class="btn" id="bookPdfBtn"><span data-icon="book-open"></span>Livro em PDF</button>
+      </div>
+      <p class="sub" style="margin-top:24px">App</p>
+      <button class="btn primary" id="installBtn" hidden style="width:100%"><span data-icon="download"></span>Baixar o app</button>
+      <p class="hint" id="installHint" hidden></p>
+    </div>
+    <div class="actions"><button class="btn ghost" id="cfgClose">Fechar</button></div>
+  </div>
+</div>
+
+<input type="file" id="restoreFile" accept="application/json,.json" hidden>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

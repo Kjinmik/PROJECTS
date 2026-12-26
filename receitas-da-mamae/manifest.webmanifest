@@ -1,0 +1,15 @@
+{
+  "name": "Receitas da Mamãe",
+  "short_name": "Receitas",
+  "description": "Caderno de receitas com cálculo de porções, funciona offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F1E9",
+  "theme_color": "#2F5D45",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
