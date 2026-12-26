@@ -8,7 +8,7 @@ Repositório com os meus projetos de sites e apps. Cada pasta é um projeto pron
 |---|---|---|---|
 | InCode: criptografia fácil e bonita | `incode/` | 5.0 OW | https://incode3.netlify.app/ |
 | Volleypong (também Ping Air Voley): jogo estilo pong com vôlei | `volleypong/` | 8.0 | https://volleypong.netlify.app |
-| Receitas Sua (também yourecipe e EasyReceitas) | `receitas-sua/` | 3.0 (confirmar) | https://receitasua.netlify.app/ |
+| Receitas Sua (também yourecipe e EasyReceitas) | `receitas-sua/` | 3.0 | https://receitasua.netlify.app/ |
 | YKZ-STORE: site de encantamentos | `ykz-store/` | — | — |
 | Castle-store | `castle-store/` | — | — |
 
@@ -23,7 +23,7 @@ PROJECTS/
 ├── volleypong/                 jogo pronto para publicar (instruções em LEIAME.txt)
 │   └── versoes-anteriores/     1.0, 2.0-kts, 3.0-rw, 4.0-int, 6.0-txt e 7.0
 ├── receitas-sua/
-│   └── versoes-anteriores/     easyreceitas, 1.0, 2.0 e 3.0
+│   ├── versoes-anteriores/     easyreceitas, 1.0 e 2.0 (versão atual na raiz, 3.0)
 ├── ykz-store/                  site de encantamentos
 └── castle-store/               loja
 ```
